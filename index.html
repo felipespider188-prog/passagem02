@@ -135,6 +135,15 @@
   <div class="card">
     <h2>Novo Registro</h2>
     <form id="shiftForm">
+      
+      <!-- Novo Campo: Passagem de Turno Anterior -->
+      <div class="form-group">
+        <label for="turnoAnterior">Passagem de Turno Anterior / Resumo do Plantão:</label>
+        <textarea id="turnoAnterior" rows="3" placeholder="Cole aqui o resumo do plantão anterior ou observações gerais do turno..."></textarea>
+      </div>
+
+      <hr style="border: 0; border-top: 1px solid var(--border-color); margin: 15px 0;">
+
       <div class="form-group">
         <label for="cliente">Cliente:</label>
         <input type="text" id="cliente" required placeholder="Ex: MRV PRIMAVERA GARDEN">
@@ -204,14 +213,21 @@
 
     registros.push(novoRegistro);
     renderizarRegistros();
-    this.reset();
+
+    // Limpa apenas os campos do formulário individual de chamado
+    document.getElementById('cliente').value = '';
+    document.getElementById('situacao').value = '';
+    document.getElementById('acao').value = '';
+    document.getElementById('responsavel').value = '';
+    document.getElementById('demanda').value = '';
+    document.getElementById('ticket').value = '';
   });
 
   function renderizarRegistros() {
     const container = document.getElementById('listaRegistros');
     container.innerHTML = '';
 
-    registros.forEach((item, index) => {
+    registros.forEach((item) => {
       const card = document.createElement('div');
       card.className = 'registro-item';
       card.innerHTML = `
@@ -228,12 +244,19 @@
   }
 
   function copiarRelatorio() {
-    if (registros.length === 0) {
-      alert('Nenhum registro para copiar!');
+    const turnoAnterior = document.getElementById('turnoAnterior').value.trim();
+
+    if (registros.length === 0 && !turnoAnterior) {
+      alert('Nenhum dado para copiar!');
       return;
     }
 
     let texto = "";
+
+    if (turnoAnterior) {
+      texto += `=== OBSERVAÇÕES / TURNOS ANTERIORES ===\n${turnoAnterior}\n\n=====================================\n\n`;
+    }
+
     registros.forEach(item => {
       texto += `Cliente: ${item.cliente}\n`;
       texto += `Situação: ${item.situacao}\n`;
