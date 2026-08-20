@@ -1,9 +1,8 @@
-<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Passagem de Turno - Plantão</title>
+  <title>Sistema de Passagem de Turno - Plantão</title>
   <style>
     :root {
       --bg-color: #f4f6f9;
@@ -12,51 +11,92 @@
       --primary-hover: #004085;
       --border-color: #e0e0e0;
       --text-color: #333333;
+      --accent-green: #28a745;
+      --accent-green-hover: #218838;
+      --danger-color: #dc3545;
+    }
+
+    * {
+      box-sizing: border-box;
     }
 
     body {
-      font-family: Arial, sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       background-color: var(--bg-color);
       color: var(--text-color);
       margin: 0;
       padding: 20px;
+      line-height: 1.5;
     }
 
     .container {
-      max-width: 900px;
+      max-width: 950px;
       margin: 0 auto;
     }
 
-    h1, h2 {
+    .header {
       text-align: center;
+      margin-bottom: 25px;
+    }
+
+    .header h1 {
       color: var(--primary);
+      margin: 0 0 8px 0;
+      font-size: 1.8rem;
+    }
+
+    .header p {
+      color: #666;
+      margin: 0;
+      font-size: 0.95rem;
     }
 
     .card {
       background: var(--card-bg);
-      padding: 20px;
+      padding: 24px;
       border-radius: 8px;
-      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
-      margin-bottom: 20px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+      margin-bottom: 25px;
+    }
+
+    .card h2 {
+      margin-top: 0;
+      margin-bottom: 18px;
+      font-size: 1.3rem;
+      color: var(--primary);
+      border-bottom: 2px solid var(--bg-color);
+      padding-bottom: 8px;
     }
 
     .form-group {
       display: flex;
       flex-direction: column;
-      margin-bottom: 12px;
+      margin-bottom: 15px;
     }
 
     .form-group label {
-      font-weight: bold;
-      margin-bottom: 4px;
+      font-weight: 600;
+      margin-bottom: 6px;
       font-size: 0.9rem;
+      color: #444;
     }
 
-    .form-group input, .form-group textarea, .form-group select {
-      padding: 10px;
+    .form-group input, 
+    .form-group textarea, 
+    .form-group select {
+      padding: 10px 12px;
       border: 1px solid var(--border-color);
-      border-radius: 4px;
-      font-size: 1rem;
+      border-radius: 6px;
+      font-size: 0.95rem;
+      font-family: inherit;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .form-group input:focus, 
+    .form-group textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(0, 86, 179, 0.15);
     }
 
     .form-row {
@@ -73,55 +113,110 @@
       color: white;
       border: none;
       padding: 12px 20px;
-      border-radius: 4px;
+      border-radius: 6px;
       cursor: pointer;
       font-size: 1rem;
-      width: 100%;
-      font-weight: bold;
-      transition: background 0.2s;
+      font-weight: 600;
+      transition: background-color 0.2s, transform 0.1s;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
     }
 
     .btn:hover {
       background-color: var(--primary-hover);
     }
 
+    .btn:active {
+      transform: scale(0.99);
+    }
+
+    .btn-block {
+      width: 100%;
+    }
+
     .btn-secondary {
-      background-color: #28a745;
-      margin-top: 10px;
+      background-color: var(--accent-green);
     }
 
     .btn-secondary:hover {
-      background-color: #218838;
+      background-color: var(--accent-green-hover);
+    }
+
+    .btn-danger {
+      background-color: var(--danger-color);
+      padding: 6px 12px;
+      font-size: 0.85rem;
+    }
+
+    .btn-danger:hover {
+      background-color: #bd2130;
+    }
+
+    .actions-bar {
+      display: flex;
+      gap: 15px;
+      margin-bottom: 25px;
+    }
+
+    .actions-bar .btn {
+      flex: 1;
     }
 
     .registro-item {
       border-left: 4px solid var(--primary);
       background: var(--card-bg);
-      padding: 15px;
+      padding: 18px;
       margin-bottom: 15px;
-      border-radius: 4px;
-      box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+      border-radius: 6px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.05);
       position: relative;
     }
 
-    .registro-item p {
-      margin: 5px 0;
-      font-size: 0.95rem;
+    .registro-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid #f0f0f0;
     }
 
-    .registro-item strong {
+    .registro-header strong {
+      font-size: 1.1rem;
       color: var(--primary);
     }
 
-    .actions-bar {
-      display: flex;
-      gap: 10px;
-      margin-bottom: 20px;
+    .registro-item p {
+      margin: 6px 0;
+      font-size: 0.95rem;
+      line-height: 1.4;
     }
 
-    @media (max-width: 600px) {
-      .form-row {
+    .registro-item strong.label {
+      color: #555;
+      display: inline-block;
+      min-width: 130px;
+    }
+
+    .plantonista-footer-banner {
+      background: #e9ecef;
+      padding: 12px;
+      border-radius: 6px;
+      margin-top: 20px;
+      text-align: center;
+      font-weight: bold;
+      color: #495057;
+      border: 1px dashed #ced4da;
+    }
+
+    @media (max-width: 650px) {
+      .form-row, .actions-bar {
         flex-direction: column;
+      }
+      body {
+        padding: 10px;
       }
     }
   </style>
@@ -129,58 +224,66 @@
 <body>
 
 <div class="container">
-  <h1>Sistema de Passagem de Turno</h1>
+  <div class="header">
+    <h1>Sistema de Passagem de Turno</h1>
+    <p>Gerenciamento e consolidação de registros de plantão</p>
+  </div>
 
   <!-- Formulário de Entrada -->
   <div class="card">
-    <h2>Novo Registro</h2>
+    <h2>Novo Registro de Plantão</h2>
     <form id="shiftForm">
       
-      <!-- Novo Campo: Passagem de Turno Anterior -->
+      <!-- Campo: Passagem de Turno Anterior -->
       <div class="form-group">
-        <label for="turnoAnterior">Passagem de Turno Anterior / Resumo do Plantão:</label>
-        <textarea id="turnoAnterior" rows="3" placeholder="Cole aqui o resumo do plantão anterior ou observações gerais do turno..."></textarea>
+        <label for="turnoAnterior">Passagem de Turno Anterior / Observações Gerais:</label>
+        <textarea id="turnoAnterior" rows="3" placeholder="Cole aqui o resumo do plantão anterior ou adicione observações gerais..."></textarea>
       </div>
 
-      <hr style="border: 0; border-top: 1px solid var(--border-color); margin: 15px 0;">
+      <hr style="border: 0; border-top: 1px solid var(--border-color); margin: 20px 0;">
 
       <div class="form-group">
-        <label for="cliente">Cliente:</label>
+        <label for="cliente">Cliente *</label>
         <input type="text" id="cliente" required placeholder="Ex: MRV PRIMAVERA GARDEN">
       </div>
 
       <div class="form-group">
-        <label for="situacao">Situação:</label>
+        <label for="situacao">Situação *</label>
         <textarea id="situacao" rows="2" required placeholder="Descrição do problema ou evento..."></textarea>
       </div>
 
       <div class="form-group">
-        <label for="acao">Ação:</label>
+        <label for="acao">Ação *</label>
         <textarea id="acao" rows="2" required placeholder="Tratativa realizada até o momento..."></textarea>
       </div>
 
       <div class="form-row">
         <div class="form-group">
-          <label for="responsavel">Responsável / Área:</label>
+          <label for="responsavel">Responsável / Área *</label>
           <input type="text" id="responsavel" required placeholder="Ex: N1, Cliente, Manutenção SP">
         </div>
         <div class="form-group">
-          <label for="plantao">Plantão (Seu Nome):</label>
+          <label for="plantao">Plantão (Atendente) *</label>
           <input type="text" id="plantao" required placeholder="Ex: Felipe Marcelo">
         </div>
       </div>
 
       <div class="form-group">
-        <label for="demanda">Demanda / Próximos Passos:</label>
-        <textarea id="demanda" rows="2" required placeholder="O que precisa ser feito pelo próximo turno..."></textarea>
+        <label for="demanda">Demanda / Próximos Passos *</label>
+        <textarea id="demanda" rows="2" required placeholder="O que precisa ser acompanhado pelo próximo turno..."></textarea>
       </div>
 
       <div class="form-group">
-        <label for="ticket">Ticket / Link:</label>
-        <input type="text" id="ticket" placeholder="Ex: ID 150082 ou URL do chamado">
+        <label for="ticket">Ticket / Link *</label>
+        <input type="text" id="ticket" required placeholder="Ex: ID 150082 ou URL do chamado">
       </div>
 
-      <button type="submit" class="btn">Adicionar à Passagem de Turno</button>
+      <div class="form-group">
+        <label for="plantonistaResponsavel">Plantonista Responsável (Rodapé do Relatório)</label>
+        <input type="text" id="plantonistaResponsavel" value="Felipe Dantas" placeholder="Ex: Felipe Dantas">
+      </div>
+
+      <button type="submit" class="btn btn-block">➕ Adicionar Item ao Relatório</button>
     </form>
   </div>
 
@@ -191,12 +294,23 @@
   </div>
 
   <!-- Lista de Registros -->
-  <h2>Registros do Plantão</h2>
-  <div id="listaRegistros"></div>
+  <div class="card">
+    <h2>Registros do Plantão Atual (<span id="totalItems">0</span>)</h2>
+    <div id="listaRegistros"></div>
+    <div class="plantonista-footer-banner">
+      📌 <strong>Plantonista responsável:</strong> <span id="displayPlantonista">Felipe Dantas</span>
+    </div>
+  </div>
 </div>
 
 <script>
   let registros = [];
+
+  // Atualizar visualização do plantonista em tempo real
+  document.getElementById('plantonistaResponsavel').addEventListener('input', function(e) {
+    const val = e.target.value.trim() || 'Felipe Dantas';
+    document.getElementById('displayPlantonista').innerText = val;
+  });
 
   document.getElementById('shiftForm').addEventListener('submit', function(e) {
     e.preventDefault();
@@ -214,30 +328,49 @@
     registros.push(novoRegistro);
     renderizarRegistros();
 
-    // Limpa apenas os campos do formulário individual de chamado
+    // Limpa apenas os campos do formulário individual
     document.getElementById('cliente').value = '';
     document.getElementById('situacao').value = '';
     document.getElementById('acao').value = '';
     document.getElementById('responsavel').value = '';
     document.getElementById('demanda').value = '';
     document.getElementById('ticket').value = '';
+    
+    // Foca no primeiro campo para agilizar a digitação
+    document.getElementById('cliente').focus();
   });
+
+  function removerItem(index) {
+    registros.splice(index, 1);
+    renderizarRegistros();
+  }
 
   function renderizarRegistros() {
     const container = document.getElementById('listaRegistros');
+    document.getElementById('totalItems').innerText = registros.length;
+
+    if (registros.length === 0) {
+      container.innerHTML = '<p style="text-align: center; color: #888; padding: 15px 0;">Nenhum chamado adicionado neste turno ainda.</p>';
+      return;
+    }
+
     container.innerHTML = '';
 
-    registros.forEach((item) => {
+    registros.forEach((item, index) => {
       const card = document.createElement('div');
       card.className = 'registro-item';
       card.innerHTML = `
-        <p><strong>Cliente:</strong> ${item.cliente}</p>
-        <p><strong>Situação:</strong> ${item.situacao}</p>
-        <p><strong>Ação:</strong> ${item.acao}</p>
-        <p><strong>Responsável/Área:</strong> ${item.responsavel}</p>
-        <p><strong>Plantão:</strong> ${item.plantao}</p>
-        <p><strong>Demanda:</strong> ${item.demanda}</p>
-        <p><strong>Ticket:</strong> ${item.ticket}</p>
+        <div class="registro-header">
+          <strong>#${index + 1} - ${item.cliente}</strong>
+          <button class="btn btn-danger" onclick="removerItem(${index})">Excluir</button>
+        </div>
+        <p><strong class="label">Cliente:</strong> ${item.cliente}</p>
+        <p><strong class="label">Situação:</strong> ${item.situacao}</p>
+        <p><strong class="label">Ação:</strong> ${item.acao}</p>
+        <p><strong class="label">Responsável/Área:</strong> ${item.responsavel}</p>
+        <p><strong class="label">Plantão:</strong> ${item.plantao}</p>
+        <p><strong class="label">Demanda:</strong> ${item.demanda}</p>
+        <p><strong class="label">Ticket:</strong> ${item.ticket}</p>
       `;
       container.appendChild(card);
     });
@@ -245,6 +378,7 @@
 
   function copiarRelatorio() {
     const turnoAnterior = document.getElementById('turnoAnterior').value.trim();
+    const plantonista = document.getElementById('plantonistaResponsavel').value.trim() || 'Felipe Dantas';
 
     if (registros.length === 0 && !turnoAnterior) {
       alert('Nenhum dado para copiar!');
@@ -254,7 +388,7 @@
     let texto = "";
 
     if (turnoAnterior) {
-      texto += `=== OBSERVAÇÕES / TURNOS ANTERIORES ===\n${turnoAnterior}\n\n=====================================\n\n`;
+      texto += `${turnoAnterior}\n\n`;
     }
 
     registros.forEach(item => {
@@ -267,8 +401,13 @@
       texto += `Ticket: ${item.ticket}\n\n`;
     });
 
+    // Inclusão obrigatória no final de todo o texto
+    texto += `Plantonista responsável: ${plantonista}`;
+
     navigator.clipboard.writeText(texto).then(() => {
-      alert('Relatório copiado para a área de transferência!');
+      alert('Relatório completo copiado para a área de transferência!');
+    }).catch(err => {
+      alert('Erro ao copiar relatório: ' + err);
     });
   }
 
@@ -278,18 +417,21 @@
       return;
     }
 
+    const plantonista = document.getElementById('plantonistaResponsavel').value.trim() || 'Felipe Dantas';
+
     let csvContent = "data:text/csv;charset=utf-8,\uFEFF";
-    csvContent += "Cliente;Situação;Ação;Responsável/Área;Plantão;Demanda;Ticket\n";
+    csvContent += "Cliente;Situação;Ação;Responsável/Área;Plantão;Demanda;Ticket;Plantonista Responsável Geral\n";
 
     registros.forEach(item => {
       let row = [
-        `"${item.cliente}"`,
-        `"${item.situacao}"`,
-        `"${item.acao}"`,
-        `"${item.responsavel}"`,
-        `"${item.plantao}"`,
-        `"${item.demanda}"`,
-        `"${item.ticket}"`
+        `"${item.cliente.replace(/"/g, '""')}"`,
+        `"${item.situacao.replace(/"/g, '""')}"`,
+        `"${item.acao.replace(/"/g, '""')}"`,
+        `"${item.responsavel.replace(/"/g, '""')}"`,
+        `"${item.plantao.replace(/"/g, '""')}"`,
+        `"${item.demanda.replace(/"/g, '""')}"`,
+        `"${item.ticket.replace(/"/g, '""')}"`,
+        `"${plantonista.replace(/"/g, '""')}"`
       ].join(";");
       csvContent += row + "\n";
     });
@@ -302,7 +444,12 @@
     link.click();
     document.body.removeChild(link);
   }
+
+  // Inicializa visualização limpa
+  renderizarRegistros();
 </script>
 
 </body>
 </html>
+
+print("Arquivo index.html criado com sucesso.")
