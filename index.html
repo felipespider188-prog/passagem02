@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Passagem de Turno - Plantão</title>
+  <style>
+    :root {
+      --bg-color: #f4f6f9;
+      --card-bg: #ffffff;
+      --primary: #0056b3;
+      --primary-hover: #004085;
+      --border-color: #e0e0e0;
+      --text-color: #333333;
+    }
+
+    body {
+      font-family: Arial, sans-serif;
+      background-color: var(--bg-color);
+      color: var(--text-color);
+      margin: 0;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+    }
+
+    h1, h2 {
+      text-align: center;
+      color: var(--primary);
+    }
+
+    .card {
+      background: var(--card-bg);
+      padding: 20px;
+      border-radius: 8px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+      margin-bottom: 20px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      margin-bottom: 12px;
+    }
+
+    .form-group label {
+      font-weight: bold;
+      margin-bottom: 4px;
+      font-size: 0.9rem;
+    }
+
+    .form-group input, .form-group textarea, .form-group select {
+      padding: 10px;
+      border: 1px solid var(--border-color);
+      border-radius: 4px;
+      font-size: 1rem;
+    }
+
+    .form-row {
+      display: flex;
+      gap: 15px;
+    }
+
+    .form-row .form-group {
+      flex: 1;
+    }
+
+    .btn {
+      background-color: var(--primary);
+      color: white;
+      border: none;
+      padding: 12px 20px;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 1rem;
+      width: 100%;
+      font-weight: bold;
+      transition: background 0.2s;
+    }
+
+    .btn:hover {
+      background-color: var(--primary-hover);
+    }
+
+    .btn-secondary {
+      background-color: #28a745;
+      margin-top: 10px;
+    }
+
+    .btn-secondary:hover {
+      background-color: #218838;
+    }
+
+    .registro-item {
+      border-left: 4px solid var(--primary);
+      background: var(--card-bg);
+      padding: 15px;
+      margin-bottom: 15px;
+      border-radius: 4px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+      position: relative;
+    }
+
+    .registro-item p {
+      margin: 5px 0;
+      font-size: 0.95rem;
+    }
+
+    .registro-item strong {
+      color: var(--primary);
+    }
+
+    .actions-bar {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    @media (max-width: 600px) {
+      .form-row {
+        flex-direction: column;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <h1>Sistema de Passagem de Turno</h1>
+
+  <!-- Formulário de Entrada -->
+  <div class="card">
+    <h2>Novo Registro</h2>
+    <form id="shiftForm">
+      <div class="form-group">
+        <label for="cliente">Cliente:</label>
+        <input type="text" id="cliente" required placeholder="Ex: MRV PRIMAVERA GARDEN">
+      </div>
+
+      <div class="form-group">
+        <label for="situacao">Situação:</label>
+        <textarea id="situacao" rows="2" required placeholder="Descrição do problema ou evento..."></textarea>
+      </div>
+
+      <div class="form-group">
+        <label for="acao">Ação:</label>
+        <textarea id="acao" rows="2" required placeholder="Tratativa realizada até o momento..."></textarea>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="responsavel">Responsável / Área:</label>
+          <input type="text" id="responsavel" required placeholder="Ex: N1, Cliente, Manutenção SP">
+        </div>
+        <div class="form-group">
+          <label for="plantao">Plantão (Seu Nome):</label>
+          <input type="text" id="plantao" required placeholder="Ex: Felipe Marcelo">
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="demanda">Demanda / Próximos Passos:</label>
+        <textarea id="demanda" rows="2" required placeholder="O que precisa ser feito pelo próximo turno..."></textarea>
+      </div>
+
+      <div class="form-group">
+        <label for="ticket">Ticket / Link:</label>
+        <input type="text" id="ticket" placeholder="Ex: ID 150082 ou URL do chamado">
+      </div>
+
+      <button type="submit" class="btn">Adicionar à Passagem de Turno</button>
+    </form>
+  </div>
+
+  <!-- Ações Gerais -->
+  <div class="actions-bar">
+    <button class="btn" onclick="copiarRelatorio()">📋 Copiar Relatório Completo</button>
+    <button class="btn btn-secondary" onclick="exportarCSV()">📥 Exportar para Excel (.CSV)</button>
+  </div>
+
+  <!-- Lista de Registros -->
+  <h2>Registros do Plantão</h2>
+  <div id="listaRegistros"></div>
+</div>
+
+<script>
+  let registros = [];
+
+  document.getElementById('shiftForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+
+    const novoRegistro = {
+      cliente: document.getElementById('cliente').value,
+      situacao: document.getElementById('situacao').value,
+      acao: document.getElementById('acao').value,
+      responsavel: document.getElementById('responsavel').value,
+      plantao: document.getElementById('plantao').value,
+      demanda: document.getElementById('demanda').value,
+      ticket: document.getElementById('ticket').value
+    };
+
+    registros.push(novoRegistro);
+    renderizarRegistros();
+    this.reset();
+  });
+
+  function renderizarRegistros() {
+    const container = document.getElementById('listaRegistros');
+    container.innerHTML = '';
+
+    registros.forEach((item, index) => {
+      const card = document.createElement('div');
+      card.className = 'registro-item';
+      card.innerHTML = `
+        <p><strong>Cliente:</strong> ${item.cliente}</p>
+        <p><strong>Situação:</strong> ${item.situacao}</p>
+        <p><strong>Ação:</strong> ${item.acao}</p>
+        <p><strong>Responsável/Área:</strong> ${item.responsavel}</p>
+        <p><strong>Plantão:</strong> ${item.plantao}</p>
+        <p><strong>Demanda:</strong> ${item.demanda}</p>
+        <p><strong>Ticket:</strong> ${item.ticket}</p>
+      `;
+      container.appendChild(card);
+    });
+  }
+
+  function copiarRelatorio() {
+    if (registros.length === 0) {
+      alert('Nenhum registro para copiar!');
+      return;
+    }
+
+    let texto = "";
+    registros.forEach(item => {
+      texto += `Cliente: ${item.cliente}\n`;
+      texto += `Situação: ${item.situacao}\n`;
+      texto += `Ação: ${item.acao}\n`;
+      texto += `Responsável/Área: ${item.responsavel}\n`;
+      texto += `Plantão: ${item.plantao}\n`;
+      texto += `Demanda: ${item.demanda}\n`;
+      texto += `Ticket: ${item.ticket}\n\n`;
+    });
+
+    navigator.clipboard.writeText(texto).then(() => {
+      alert('Relatório copiado para a área de transferência!');
+    });
+  }
+
+  function exportarCSV() {
+    if (registros.length === 0) {
+      alert('Nenhum registro para exportar!');
+      return;
+    }
+
+    let csvContent = "data:text/csv;charset=utf-8,\uFEFF";
+    csvContent += "Cliente;Situação;Ação;Responsável/Área;Plantão;Demanda;Ticket\n";
+
+    registros.forEach(item => {
+      let row = [
+        `"${item.cliente}"`,
+        `"${item.situacao}"`,
+        `"${item.acao}"`,
+        `"${item.responsavel}"`,
+        `"${item.plantao}"`,
+        `"${item.demanda}"`,
+        `"${item.ticket}"`
+      ].join(";");
+      csvContent += row + "\n";
+    });
+
+    const encodedUri = encodeURI(csvContent);
+    const link = document.createElement("a");
+    link.setAttribute("href", encodedUri);
+    link.setAttribute("download", "passagem_de_turno.csv");
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  }
+</script>
+
+</body>
+</html>
